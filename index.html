@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AIRAH</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    background-color: rgb(170, 111, 115);
+    overflow: hidden;
+  }
+
+  /* Full-page invisible iframe layer. Placing the click target here (same
+     area as the real YouTube iframe) is what makes the "gesture" register
+     on YouTube's own origin, which is required to unlock audio. */
+  #player-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    opacity: 0;
+    z-index: 1;
+  }
+
+  #player-wrap iframe {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Everything visual sits above the iframe, and lets clicks pass through
+     to it via pointer-events: none */
+  #overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #heading {
+    font-weight: bold;
+    font-size: 6rem;
+    color: white;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    letter-spacing: 4px;
+    text-align: center;
+    margin: 0;
+  }
+
+  #subtext {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    color: white;
+    font-style: italic;
+    text-align: center;
+  }
+
+  #playHint {
+    margin-top: 40px;
+    padding: 14px 34px;
+    font-size: 1.1rem;
+    border-radius: 30px;
+    background: white;
+    color: rgb(170, 111, 115);
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+  #playHint.hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+  <div id="player-wrap">
+    <div id="yt-player"></div>
+  </div>
+
+  <div id="overlay">
+    <h1 id="heading">AIRAH</h1>
+      <div id="subtext">I love you jaan ❤️ </div>
+    <div id="playHint">▶ Tap anywhere to play</div>
+  </div>
+
+  <script>
+    const fonts = [
+      "'Georgia', serif",
+      "'Courier New', monospace",
+      "'Brush Script MT', cursive",
+      "'Impact', sans-serif",
+      "'Comic Sans MS', cursive",
+      "'Trebuchet MS', sans-serif",
+      "'Times New Roman', serif",
+      "'Verdana', sans-serif",
+      "'Papyrus', fantasy",
+      "'Arial Black', sans-serif"
+    ];
+
+    const heading = document.getElementById("heading");
+    let fontIndex = 0;
+
+    setInterval(() => {
+      fontIndex = (fontIndex + 1) % fonts.length;
+      heading.style.fontFamily = fonts[fontIndex];
+    }, 1000);
+
+    // ---- YouTube looping logic ----
+    const VIDEO_ID = "0wgf8pq-DT0"; // Aarzu (with Asim Azhar)
+    const START = 54;
+    const END = 110;
+
+    let player;
+    let checkInterval;
+    const playHint = document.getElementById("playHint");
+
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('yt-player', {
+        height: '100%',
+        width: '100%',
+        videoId: VIDEO_ID,
+        playerVars: {
+          controls: 0,
+          start: START,
+          disablekb: 1,
+          modestbranding: 1,
+          fs: 0
+        },
+        events: {
+          onStateChange: onPlayerStateChange
+        }
+      });
+    };
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        playHint.classList.add("hidden");
+        clearInterval(checkInterval);
+        checkInterval = setInterval(() => {
+          if (player.getCurrentTime() >= END) {
+            player.seekTo(START, true);
+          }
+        }, 300);
+      }
+    }
+  </script>
+
+</body>
+</html>
